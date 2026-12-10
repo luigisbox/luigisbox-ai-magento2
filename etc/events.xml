@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<!--
+Changes are queued after Magento has committed them (*_commit_after, category_move,
+checkout_submit_all_after): queuing inside the save's transaction could not change what is
+saved, and a failure there would undo the save. sales_order_item_cancel has no save to wait for.
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="catalog_product_save_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ProductChanged"/>
+    </event>
+    <!-- Reads the parents and parts of a product being deleted, while its links still exist. -->
+    <event name="catalog_product_delete_before">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ProductChanged"/>
+    </event>
+    <event name="catalog_product_delete_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ProductChanged"/>
+    </event>
+    <event name="cataloginventory_stock_item_save_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ProductChanged"/>
+    </event>
+    <event name="catalog_product_import_bunch_save_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ProductsChanged"/>
+    </event>
+    <!-- An import writes links, variants, options and stock after each batch's event: its products
+         are queued again once all of it is written. -->
+    <event name="catalog_product_import_finish_before">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ProductsChanged"/>
+    </event>
+    <!-- An import's deleted products are queued by Plugin\QueueDeletedProductRows (di.xml). -->
+    <event name="checkout_submit_all_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ProductsChanged"/>
+    </event>
+    <!-- MSI gives a cancelled item's stock back as this fires, through a compensating reservation
+         that no stock or source item save reports; there is no save to wait for. -->
+    <event name="sales_order_item_cancel">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ProductsChanged"/>
+    </event>
+    <!-- A credit memo returning items to stock changes their salable quantity: MSI through a
+         compensating reservation, which no stock or source item save reports. -->
+    <event name="sales_order_creditmemo_save_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ProductsChanged"/>
+    </event>
+    <event name="catalog_category_save_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\CategoryChanged"/>
+    </event>
+    <event name="category_move">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\CategoryChanged"/>
+    </event>
+    <event name="catalog_category_delete_before">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\CategoryChanged"/>
+    </event>
+    <event name="catalog_category_delete_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\CategoryChanged"/>
+    </event>
+    <!-- Third-party extensions; their events never fire on a shop without them. -->
+    <event name="magefan_blog_post_save_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ArticleChanged"/>
+    </event>
+    <event name="magefan_blog_post_delete_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ArticleChanged"/>
+    </event>
+    <event name="mageplaza_blog_post_save_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ArticleChanged"/>
+    </event>
+    <event name="mageplaza_blog_post_delete_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\ArticleChanged"/>
+    </event>
+    <!-- WeltPixel's event prefix is spelled "weltixel". -->
+    <event name="weltixel_productlabels_save_before">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\LabelRuleChanged"/>
+    </event>
+    <event name="weltixel_productlabels_save_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\LabelRuleChanged"/>
+    </event>
+    <event name="weltixel_productlabels_delete_before">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\LabelRuleChanged"/>
+    </event>
+    <event name="weltixel_productlabels_delete_commit_after">
+        <observer name="luigisbox_ai_queue" instance="LuigisboxAi\Integration\Observer\LabelRuleChanged"/>
+    </event>
+    <!-- Switching a store view on or off (Stores > All Stores) is no config save. -->
+    <event name="store_save_commit_after">
+        <observer name="luigisbox_ai_reconciliation" instance="LuigisboxAi\Integration\Observer\StoreViewChanged"/>
+    </event>
+    <event name="store_delete_commit_after">
+        <observer name="luigisbox_ai_reconciliation" instance="LuigisboxAi\Integration\Observer\StoreViewChanged"/>
+    </event>
+    <event name="customer_group_save_commit_after">
+        <observer name="luigisbox_ai_reconciliation" instance="LuigisboxAi\Integration\Observer\CustomerGroupChanged"/>
+    </event>
+    <event name="customer_group_delete_commit_after">
+        <observer name="luigisbox_ai_reconciliation" instance="LuigisboxAi\Integration\Observer\CustomerGroupChanged"/>
+    </event>
+</config>

@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="luigisbox_ai_queue" resource="default" engine="innodb" comment="Luigi’s Box AI integration: objects waiting to be sent, per catalog">
+        <column xsi:type="int" name="queue_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="catalog_id" length="64" nullable="false"/>
+        <column xsi:type="varchar" name="object_type" length="16" nullable="false" comment="product, category, brand or article"/>
+        <column xsi:type="int" name="object_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" default="1" comment="Bumped when queued again"/>
+        <column xsi:type="varchar" name="reason" length="64" nullable="false"/>
+        <column xsi:type="timestamp" name="queued_at" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" default="0" comment="Failed attempts so far"/>
+        <column xsi:type="timestamp" name="retry_at" nullable="true" comment="Not before this time, after a failed attempt"/>
+        <column xsi:type="text" name="last_error" nullable="true" comment="Why the last attempt failed"/>
+        <column xsi:type="varchar" name="last_failure" length="16" nullable="true" comment="build or refused: whether the last attempt failed to build or was refused"/>
+        <column xsi:type="timestamp" name="failing_since" nullable="true" comment="When its first failed attempt was made"/>
+        <column xsi:type="smallint" name="build_batch" unsigned="true" nullable="true" comment="Rows built together with it while it is built; left set by a process that ended while building it"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="queue_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="LUIGISBOX_AI_QUEUE_CATALOG_ID_OBJECT_TYPE_OBJECT_ID">
+            <column name="catalog_id"/>
+            <column name="object_type"/>
+            <column name="object_id"/>
+        </constraint>
+        <index referenceId="LUIGISBOX_AI_QUEUE_CATALOG_ID_OBJECT_TYPE_QUEUE_ID">
+            <column name="catalog_id"/>
+            <column name="object_type"/>
+            <column name="queue_id"/>
+        </index>
+        <index referenceId="LUIGISBOX_AI_QUEUE_RETRY_AT">
+            <column name="retry_at"/>
+        </index>
+    </table>
+    <table name="luigisbox_ai_sent" resource="default" engine="innodb" comment="Luigi’s Box AI integration: what was last sent for each object, per catalog">
+        <column xsi:type="varchar" name="catalog_id" length="64" nullable="false"/>
+        <column xsi:type="varchar" name="object_type" length="16" nullable="false" comment="product, category, brand or article"/>
+        <column xsi:type="int" name="object_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="identity" length="1024" nullable="true" comment="@id of the object in the catalog, as last sent"/>
+        <column xsi:type="varchar" name="identity_hash" length="40" nullable="true" comment="SHA-1 of identity in hex, to find objects by their @id"/>
+        <column xsi:type="varchar" name="fingerprint" length="16" nullable="true" comment="Its @version; null for a delete"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" comment="sent, deleted or rejected"/>
+        <column xsi:type="text" name="message" nullable="true" comment="Why the catalog rejected it: code: message"/>
+        <column xsi:type="timestamp" name="sent_at" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="catalog_id"/>
+            <column name="object_type"/>
+            <column name="object_id"/>
+        </constraint>
+        <index referenceId="LUIGISBOX_AI_SENT_STATUS_SENT_AT">
+            <column name="status"/>
+            <column name="sent_at"/>
+        </index>
+        <index referenceId="LUIGISBOX_AI_SENT_CATALOG_ID_OBJECT_TYPE_IDENTITY_HASH">
+            <column name="catalog_id"/>
+            <column name="object_type"/>
+            <column name="identity_hash"/>
+        </index>
+    </table>
+    <table name="luigisbox_ai_run" resource="default" engine="innodb" comment="Luigi’s Box AI integration: one row per sync run">
+        <column xsi:type="int" name="run_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="kind" length="16" nullable="false" comment="changes, reconciliation, queue or token"/>
+        <column xsi:type="varchar" name="store_code" length="255" nullable="false" comment="Codes of the store views of the catalog"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <column xsi:type="decimal" name="seconds" scale="2" precision="10" nullable="false" default="0"/>
+        <column xsi:type="int" name="items" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="int" name="sent" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="int" name="deleted" unsigned="true" nullable="true" default="0" comment="Empty when not reported"/>
+        <column xsi:type="int" name="rejected" unsigned="true" nullable="true" default="0" comment="Empty when not reported"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" default="ok" comment="ok, warning or error"/>
+        <column xsi:type="text" name="message" nullable="true"/>
+        <column xsi:type="boolean" name="stopped" nullable="false" default="false" comment="Whether its failure stopped the whole run"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="run_id"/>
+        </constraint>
+        <index referenceId="LUIGISBOX_AI_RUN_CREATED_AT">
+            <column name="created_at"/>
+        </index>
+        <index referenceId="LUIGISBOX_AI_RUN_KIND_STORE_CODE_STATUS_RUN_ID">
+            <column name="kind"/>
+            <column name="store_code"/>
+            <column name="status"/>
+            <column name="run_id"/>
+        </index>
+    </table>
+</schema>

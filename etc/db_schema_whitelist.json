@@ -1,0 +1,70 @@
+{
+    "luigisbox_ai_queue": {
+        "column": {
+            "queue_id": true,
+            "catalog_id": true,
+            "object_type": true,
+            "object_id": true,
+            "revision": true,
+            "reason": true,
+            "queued_at": true,
+            "attempts": true,
+            "retry_at": true,
+            "last_error": true,
+            "last_failure": true,
+            "failing_since": true,
+            "build_batch": true
+        },
+        "index": {
+            "LUIGISBOX_AI_QUEUE_CATALOG_ID_OBJECT_TYPE_QUEUE_ID": true,
+            "LUIGISBOX_AI_QUEUE_RETRY_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "LUIGISBOX_AI_QUEUE_CATALOG_ID_OBJECT_TYPE_OBJECT_ID": true
+        }
+    },
+    "luigisbox_ai_run": {
+        "column": {
+            "run_id": true,
+            "kind": true,
+            "store_code": true,
+            "created_at": true,
+            "seconds": true,
+            "items": true,
+            "sent": true,
+            "deleted": true,
+            "rejected": true,
+            "status": true,
+            "message": true,
+            "stopped": true
+        },
+        "index": {
+            "LUIGISBOX_AI_RUN_CREATED_AT": true,
+            "LUIGISBOX_AI_RUN_KIND_STORE_CODE_STATUS_RUN_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "luigisbox_ai_sent": {
+        "column": {
+            "catalog_id": true,
+            "object_type": true,
+            "object_id": true,
+            "identity": true,
+            "identity_hash": true,
+            "fingerprint": true,
+            "status": true,
+            "message": true,
+            "sent_at": true
+        },
+        "index": {
+            "LUIGISBOX_AI_SENT_STATUS_SENT_AT": true,
+            "LUIGISBOX_AI_SENT_CATALOG_ID_OBJECT_TYPE_IDENTITY_HASH": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

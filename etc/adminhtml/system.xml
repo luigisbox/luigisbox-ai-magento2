@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="luigisbox_ai" translate="label" sortOrder="900">
+            <label>Luigi's Box AI</label>
+        </tab>
+        <section id="luigisbox_ai" translate="label" sortOrder="10" showInDefault="1" showInStore="1">
+            <label>Synchronization</label>
+            <tab>luigisbox_ai</tab>
+            <resource>LuigisboxAi_Integration::config</resource>
+            <group id="connection" translate="label comment" sortOrder="10" showInDefault="1" showInStore="1">
+                <label>Connection</label>
+                <comment>The OAuth client and catalogs Luigi's Box provides for this shop.</comment>
+                <field id="api_url" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                    <label>API URL</label>
+                    <backend_model>LuigisboxAi\Integration\Model\Config\Backend\ConnectionUrl</backend_model>
+                    <comment>An https:// URL (http:// only for localhost, 127.0.0.1, ::1 or host.docker.internal). While a client secret is saved, change it only together with the secret, entered again in the same save.</comment>
+                </field>
+                <field id="auth_url" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Auth URL</label>
+                    <backend_model>LuigisboxAi\Integration\Model\Config\Backend\ConnectionUrl</backend_model>
+                    <comment>An https:// URL (http:// only for localhost, 127.0.0.1, ::1 or host.docker.internal). While a client secret is saved, change it only together with the secret, entered again in the same save.</comment>
+                </field>
+                <field id="client_id" translate="label" type="text" sortOrder="30" showInDefault="1">
+                    <label>Client ID</label>
+                    <backend_model>LuigisboxAi\Integration\Model\Config\Backend\RequestsReconciliationOnChange</backend_model>
+                </field>
+                <field id="client_secret" translate="label" type="obscure" sortOrder="40" showInDefault="1">
+                    <label>Client secret</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+                <field id="catalog_id" translate="label comment" type="text" sortOrder="50" showInDefault="0" showInStore="1">
+                    <label>Catalog ID</label>
+                    <backend_model>LuigisboxAi\Integration\Model\Config\Backend\CatalogId</backend_model>
+                    <comment>The catalog ID Luigi's Box gives you for this store view; it starts with lbc_. A store view without one is not synced. Store views of one language can share a catalog, such as a shop's German, Austrian and Swiss store views. Once the catalog has synced, a store view that no other active store view syncs it with keeps it: to change or clear it there, contact Luigi's Box support.</comment>
+                </field>
+                <field id="market_key" translate="label comment" type="text" sortOrder="60" showInDefault="0" showInStore="1">
+                    <label>Market key</label>
+                    <backend_model>LuigisboxAi\Integration\Model\Config\Backend\MarketKey</backend_model>
+                    <comment>Names this store view's market in its catalog, such as de, at or ch: its prices, availability and URLs are sent as price_de and the like. Required with a catalog ID; lowercase letters, digits and underscores, different for each store view of a catalog. Set it once: it also names the store view's channel in Luigi's Box, so it is fixed once the catalog has synced. If you need to change it, contact Luigi's Box support.</comment>
+                </field>
+            </group>
+            <group id="sync" translate="label" sortOrder="20" showInDefault="1">
+                <label>Synchronization</label>
+                <field id="reconciliation_schedule" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Reconciliation</label>
+                    <source_model>LuigisboxAi\Integration\Model\Config\Source\ReconciliationSchedule</source_model>
+                    <backend_model>LuigisboxAi\Integration\Model\Config\Backend\ReconciliationSchedule</backend_model>
+                    <comment>How often the whole shop is compared with Luigi's Box. Changes are sent within a minute either way.</comment>
+                </field>
+                <field id="identity" translate="label comment" type="select" sortOrder="20" showInDefault="1">
+                    <label>Product identity</label>
+                    <source_model>LuigisboxAi\Integration\Model\Config\Source\Identity</source_model>
+                    <backend_model>LuigisboxAi\Integration\Model\Config\Backend\Identity</backend_model>
+                    <comment>Leave at Magento ID. Set it only when moving from the previous Luigi's Box integration, to the identity used there, before the first sync: once a catalog has synced it cannot be changed here (contact Luigi's Box support).</comment>
+                </field>
+                <field id="group_prices" translate="label comment" type="select" sortOrder="30" showInDefault="1">
+                    <label>Send customer group prices</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>LuigisboxAi\Integration\Model\Config\Backend\RequestsReconciliationOnChange</backend_model>
+                    <comment>Sends each product's price for every customer group, and answers logged-in customers their own prices (/lbx/prices). Turn it on only once Luigi's Box support has enabled customer group prices for your catalogs: until then, every product is refused. Changing it sends every product again.</comment>
+                </field>
+            </group>
+            <group id="storefront" translate="label" sortOrder="30" showInDefault="1" showInStore="1">
+                <label>Storefront</label>
+                <field id="token_endpoint" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInStore="1">
+                    <label>Customer group token (/lbx/token)</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Hands the Luigi's Box script a token that reads the prices of the visitor's customer group. Answered only with Send customer group prices on. Turn it on only once Luigi's Box support has enabled these tokens for this shop: until then, it hands out nothing. A token that could read private attributes is never handed out.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

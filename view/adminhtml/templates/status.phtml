@@ -1,0 +1,645 @@
+<?php
+/** @var \LuigisboxAi\Integration\Block\Adminhtml\Status $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+$runs = $block->getRuns();
+$check = $block->getProductCheck();
+$held = $block->getHeld();
+$rejected = $block->getRejected();
+$catalogs = $block->getCatalogs();
+$reconciliations = $block->getReconciliations();
+$channels = $block->getChannels();
+$canSeeDocuments = $block->canSeeDocuments();
+$oldestDue = $block->getOldestDue();
+$requestedReconciliation = $block->getRequestedReconciliationLabel();
+?>
+<?php if (!$block->isConnected()): ?>
+    <div class="message message-warning warning"><div>
+        <?= $escaper->escapeHtml(__('The shop is not connected to Luigi\'s Box AI yet.')) ?>
+        <a href="<?= $escaper->escapeUrl($block->getSettingsUrl()) ?>"><?= $escaper->escapeHtml(__('Settings')) ?></a>
+    </div></div>
+<?php else: ?>
+    <?php
+    $cronStale = $block->isCronStale();
+    $waitUntil = $block->getWaitUntil();
+    $connectionFailure = $block->getConnectionFailure();
+    $unqueued = $block->getUnqueuedChanges();
+    $priceGroupsLeftOut = $block->getPriceGroupsLeftOut();
+    $tokenFailures = $block->getTokenFailures();
+    $storefrontFailures = $block->getStorefrontFailures();
+    $reconciliationJobError = $block->getReconciliationJobError();
+    $heldLongest = $block->getHeldLongest();
+    $refusedLongest = $block->getRefusedLongestCount();
+    ?>
+    <?php if (!$block->hasSyncedCatalog()): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__('No store view has a catalog yet, so nothing is synced.')) ?>
+            <a href="<?= $escaper->escapeUrl($block->getSettingsUrl()) ?>">
+                <?= $escaper->escapeHtml(__('Settings')) ?>
+            </a>
+        </div></div>
+    <?php else: ?>
+        <?php $cronError = $block->getCronError(); ?>
+        <?php if ($cronError !== null): ?>
+            <div class="message message-error error"><div>
+                <?= $escaper->escapeHtml(__(
+                    'The synchronization fails: %1. Changes are not reaching Luigi\'s Box. Details are in '
+                    . 'var/log/cron.log.',
+                    $cronError
+                )) ?>
+            </div></div>
+        <?php endif; ?>
+        <?php $sendBrokenOffAt = $block->getSendBrokenOffAt(); ?>
+        <?php if ($sendBrokenOffAt !== null): ?>
+            <div class="message message-error error"><div>
+                <?= $escaper->escapeHtml(__(
+                    'The synchronization started at %1 UTC broke off without finishing (out of memory or killed); '
+                    . 'see the PHP error log.',
+                    $sendBrokenOffAt
+                )) ?>
+            </div></div>
+        <?php endif; ?>
+        <?php if ($cronStale): ?>
+            <div class="message message-error error"><div>
+                <?= $escaper->escapeHtml(__(
+                    'Magento cron has not run the synchronization for over %2 minutes (last run: %1 UTC). '
+                    . 'Changes are not reaching Luigi\'s Box. Check that cron is set up on the server.',
+                    $block->getLastCronRun() ?? __('never'),
+                    $block->getCronStaleMinutes()
+                )) ?>
+            </div></div>
+        <?php endif; ?>
+    <?php endif; ?>
+    <?php if ($waitUntil !== null): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__(
+                'Luigi\'s Box asked to wait until %1 UTC; changes are sent after that.',
+                $waitUntil
+            )) ?>
+        </div></div>
+    <?php endif; ?>
+    <?php if (!$cronStale && $block->isReconciliationCronStale()): ?>
+        <div class="message message-error error"><div>
+            <?= $escaper->escapeHtml(__(
+                'Magento cron has not run the reconciliation jobs (cron group luigisbox_ai) for over %2 minutes '
+                . '(last run: %1 UTC), so no reconciliation runs. Check that cron on the server runs every group.',
+                $block->getLastReconciliationCronRun() ?? __('never'),
+                $block->getCronStaleMinutes()
+            )) ?>
+        </div></div>
+    <?php endif; ?>
+    <?php if ($reconciliationJobError !== null): ?>
+        <div class="message message-error error"><div>
+            <?= $escaper->escapeHtml(__(
+                'The reconciliation job fails: %1. Requested reconciliations do not start and closes are not '
+                . 'followed. Details are in var/log/cron.log.',
+                $reconciliationJobError
+            )) ?>
+        </div></div>
+    <?php endif; ?>
+    <?php foreach ($block->getCatalogProblems() as $catalogId => $problem): ?>
+        <div class="message message-error error"><div>
+            <?= $escaper->escapeHtml(__(
+                '%1. Catalog %2 is neither synced nor reconciled until that changes.',
+                $problem,
+                $catalogId
+            )) ?>
+            <a href="<?= $escaper->escapeUrl($block->getSettingsUrl()) ?>">
+                <?= $escaper->escapeHtml(__('Settings')) ?>
+            </a>
+        </div></div>
+    <?php endforeach; ?>
+    <?php if ($connectionFailure !== null): ?>
+        <div class="message message-error error"><div>
+            <?= $escaper->escapeHtml(__(
+                'Changes are not reaching Luigi\'s Box. The latest run of changes, at %2 UTC, stopped: %1',
+                $connectionFailure['message'],
+                $connectionFailure['at']
+            )) ?>
+        </div></div>
+    <?php endif; ?>
+    <?php foreach ($block->getFailingCatalogs() as $catalogId => $failing): ?>
+        <div class="message message-error error"><div>
+            <?= $escaper->escapeHtml(__(
+                'Changes of store views %1 (catalog %2) are not reaching Luigi\'s Box: its last runs failed or '
+                . 'Luigi\'s Box accepted none of their objects. The latest, at %4 UTC, says: %3',
+                $failing['store_code'],
+                $catalogId,
+                $failing['message'],
+                $failing['at']
+            )) ?>
+            <?php if ($failing['rejected'] > 0): ?>
+                <?= $escaper->escapeHtml(__(
+                    'Luigi\'s Box rejects %1 objects of the catalog; the latest are listed below.',
+                    $failing['rejected']
+                )) ?>
+            <?php endif; ?>
+        </div></div>
+    <?php endforeach; ?>
+    <?php if ($oldestDue !== null && $oldestDue['lagging']): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__(
+                'Changes are late to reach Luigi\'s Box: the oldest change due to be sent has waited %1 minutes, since '
+                . '%2 UTC. An object changed again while it waits counts from its latest change.',
+                $oldestDue['minutes'],
+                $oldestDue['since']
+            )) ?>
+        </div></div>
+    <?php endif; ?>
+    <?php if ($unqueued !== null): ?>
+        <?php $nextReconciliation = $requestedReconciliation ?? ($block->isReconciliationCronStale()
+            ? __('once Magento cron runs the reconciliation jobs again')
+            : __('scheduled: %1', $block->getScheduleLabel())); ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml($unqueued['since'] === null ? __(
+                '%1 changes could not be queued, and no reconciliation has reconciled anything yet; the next one sends '
+                . 'them (%2). The Queuing runs below say why.',
+                $unqueued['count'],
+                $nextReconciliation
+            ) : __(
+                '%1 changes could not be queued since the last reconciliation that reconciled anything started, at %2 '
+                . 'UTC; the next one sends them (%3). The Queuing runs below say why.',
+                $unqueued['count'],
+                $unqueued['since'],
+                $nextReconciliation
+            )) ?>
+        </div></div>
+    <?php endif; ?>
+    <?php if ($priceGroupsLeftOut !== []): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__(
+                'Products carry the prices of the first %1 customer groups only, so the customers of these groups get '
+                . 'the prices of NOT LOGGED IN: %2',
+                $block->getPriceGroupsLimit(),
+                $block->getPriceGroupsLeftOutLabel($priceGroupsLeftOut)
+            )) ?>
+        </div></div>
+    <?php endif; ?>
+    <?php foreach ($tokenFailures as $tokenFailure): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__(
+                'Storefront price tokens of store views %1 fail since %2 UTC: %3',
+                $tokenFailure['store_code'],
+                $tokenFailure['since'],
+                $tokenFailure['reason']
+            )) ?>
+        </div></div>
+    <?php endforeach; ?>
+    <?php foreach ($storefrontFailures as $storefrontFailure): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__(
+                'Storefront requests of store view %1 failed unexpectedly in the last hour, the first at %2 UTC. '
+                . 'The latest: %3',
+                $storefrontFailure['store_code'],
+                $storefrontFailure['since'],
+                $storefrontFailure['reason']
+            )) ?>
+        </div></div>
+    <?php endforeach; ?>
+    <?php if ($heldLongest !== null): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__(
+                '%1 held objects have failed to build for over a day. One that still fails to build %2 days after it '
+                . 'first failed is left out of reconciliations, and the close of the next one deletes it from '
+                . 'Luigi\'s Box; the first on %3 UTC. The held objects are listed below with their errors.',
+                $heldLongest['count'],
+                $block->getHoldDays(),
+                $heldLongest['first_left_out_at']
+            )) ?>
+        </div></div>
+    <?php endif; ?>
+    <?php if ($refusedLongest > 0): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__(
+                '%1 held objects have failed for over a day and were last refused by Luigi\'s Box or left without '
+                . 'its answer, so their changes do not reach it. The held objects are listed below with their errors.',
+                $refusedLongest
+            )) ?>
+        </div></div>
+    <?php endif; ?>
+    <?php foreach ($block->getFailedReconciliations() as $failed): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__(
+                'Reconciliation of %1 in store views %2 (catalog %3) failed: %4',
+                $failed['object_type'],
+                $failed['binding'],
+                $failed['catalog_id'],
+                (string)$failed['message']
+            )) ?>
+        </div></div>
+    <?php endforeach; ?>
+    <?php foreach ($block->getBlockedReconciliations() as $blocked): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__(
+                'Reconciliation of %1 in store views %2 (catalog %3): %4',
+                $blocked['object_type'],
+                $blocked['binding'],
+                $blocked['catalog_id'],
+                (string)$blocked['message']
+            )) ?>
+        </div></div>
+    <?php endforeach; ?>
+    <?php foreach ($block->getPartialReconciliations() as $partial): ?>
+        <div class="message message-warning warning"><div>
+            <?= $escaper->escapeHtml(__(
+                'Reconciliation of %1 in store views %2 (catalog %3) deleted only part of what it should, as the '
+                . 'catalog rejected some deletes: %4',
+                $partial['object_type'],
+                $partial['binding'],
+                $partial['catalog_id'],
+                (string)$partial['message']
+            )) ?>
+        </div></div>
+    <?php endforeach; ?>
+<?php endif; ?>
+
+<section class="admin__page-section">
+    <table class="admin__table-secondary">
+        <tbody>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Version')) ?></th>
+            <td><?= $escaper->escapeHtml($block->getVersion()) ?></td>
+        </tr>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Last cron run')) ?></th>
+            <td><?= $escaper->escapeHtml($block->getLastCronRun() ?? __('never')) ?> UTC</td>
+        </tr>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Waiting to be sent')) ?></th>
+            <td>
+                <?= (int)$block->getWaiting() ?>
+                <?php if ($oldestDue !== null): ?>
+                    (<?= $escaper->escapeHtml(__(
+                        'the oldest due for %1 minutes, since %2 UTC; changing an object again resets its time',
+                        $oldestDue['minutes'],
+                        $oldestDue['since']
+                    )) ?>)
+                <?php endif; ?>
+                <?php $heldCount = $block->getHeldCount(); ?>
+                <?php if ($heldCount > 0): ?>
+                    (<?= $escaper->escapeHtml(__('%1 of them held after failed attempts, listed below', $heldCount)) ?>)
+                <?php endif; ?>
+            </td>
+        </tr>
+        <?php $rejectedCounts = $block->getRejectedCounts(); ?>
+        <?php if ($rejectedCounts !== []): ?>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Rejected by Luigi\'s Box')) ?></th>
+            <td>
+                <?= $escaper->escapeHtml($block->getRejectedCountsLabel($rejectedCounts)) ?>
+            </td>
+        </tr>
+        <?php endif; ?>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Reconciliation')) ?></th>
+            <td>
+                <?= $escaper->escapeHtml($block->getScheduleLabel()) ?>
+                <?php if ($block->canRequestReconciliation()): ?>
+                    <form id="luigisbox-ai-reconcile" method="post"
+                          action="<?= $escaper->escapeUrl($block->getReconciliationUrl()) ?>">
+                        <input type="hidden" name="form_key"
+                               value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+                        <button type="submit" class="action-secondary">
+                            <?= $escaper->escapeHtml(__('Run a reconciliation now')) ?>
+                        </button>
+                    </form>
+                    <?= /* @noEscape */ $secureRenderer->renderStyleAsTag(
+                        'display:inline',
+                        '#luigisbox-ai-reconcile'
+                    ) ?>
+                <?php endif; ?>
+                <?php if ($requestedReconciliation !== null): ?>
+                    (<?= $escaper->escapeHtml($requestedReconciliation) ?>)
+                <?php endif; ?>
+            </td>
+        </tr>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Last reconciliation finished')) ?></th>
+            <td>
+                <?php $finishedAt = $block->getReconciliationFinishedAt(); ?>
+                <?php $outcome = $block->getLastReconciliationOutcome(); ?>
+                <?= $escaper->escapeHtml($finishedAt !== null ? $finishedAt . ' UTC' : __('never')) ?>
+                <?php if ($finishedAt !== null && $block->didReconciliationReconcileNothing()): ?>
+                    <strong>(<?= $escaper->escapeHtml(__(
+                        'no catalog could be reconciled; the runs below say why'
+                    )) ?>)</strong>
+                <?php endif; ?>
+                <?php if ($block->isReconciliationRunning()): ?>
+                    (<?= $escaper->escapeHtml(__('one is running now')) ?>)
+                <?php elseif ($outcome !== null): ?>
+                    <strong>(<?= $escaper->escapeHtml($block->getOutcomeLabel($outcome)) ?>)</strong>
+                <?php endif; ?>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Catalogs')) ?></span>
+    </div>
+    <table class="data-grid">
+        <thead><tr>
+            <?php foreach ([__('Store view'), __('Catalog')] as $label): ?>
+                <th class="data-grid-th"><?= $escaper->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($catalogs as $catalog): ?>
+            <tr>
+                <td><?= $escaper->escapeHtml($catalog['code'] . ' (' . $catalog['name'] . ')') ?></td>
+                <td>
+                    <?php if ($catalog['catalog_id'] === ''): ?>
+                        <?= $escaper->escapeHtml(__('Not synced: no catalog set')) ?>
+                    <?php elseif (!$catalog['active']): ?>
+                        <?= $escaper->escapeHtml(
+                            __('%1, not synced: the store view is disabled', $catalog['catalog_id'])
+                        ) ?>
+                    <?php else: ?>
+                        <?= $escaper->escapeHtml($catalog['catalog_id']) ?>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>
+
+<?php if ($channels !== []): ?>
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Channels to configure')) ?></span>
+    </div>
+    <p><?= $escaper->escapeHtml(__(
+        'Each store view needs a channel in its catalog in Luigi\'s Box, which shows the products of the store '
+        . 'view\'s market with its own prices, availability and URLs under the usual names. Luigi\'s Box sets '
+        . 'them up once the catalog has its first products; leave out an alias whose field no product has yet. '
+        . 'Prices are aliased as the storefront displays them; to show net or gross prices instead, alias price, '
+        . 'price_old and price_from to the market\'s fields suffixed _excl_tax or _incl_tax.'
+    )) ?></p>
+    <?php foreach ($channels as $channel): ?>
+        <details>
+            <summary><?= $escaper->escapeHtml(__('Store view %1', $channel['store_code'])) ?></summary>
+            <pre><?= $escaper->escapeHtml((string)json_encode(
+                $channel['channel'],
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+            )) ?></pre>
+        </details>
+    <?php endforeach; ?>
+</section>
+<?php endif; ?>
+
+<?php if ($reconciliations !== []): ?>
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Last reconciliation per catalog and type')) ?></span>
+    </div>
+    <table class="data-grid">
+        <thead><tr>
+            <?php $labels = [__('Store views'), __('Type'), __('Reconciliation ID'), __('Started (UTC)'),
+                __('Finished (UTC)'), __('Status'), __('Listed'), __('To send'), __('Deletes sent'),
+                __('Deletes rejected'), __('Message')]; ?>
+            <?php foreach ($labels as $label): ?>
+                <th class="data-grid-th"><?= $escaper->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($reconciliations as $reconciliation): ?>
+            <tr>
+                <td><?= $escaper->escapeHtml($reconciliation['binding']) ?></td>
+                <td><?= $escaper->escapeHtml($reconciliation['object_type']) ?></td>
+                <td><?= $escaper->escapeHtml((string)$reconciliation['reconciliation_id']) ?></td>
+                <td><?= $escaper->escapeHtml((string)$reconciliation['created_at']) ?></td>
+                <td><?= $escaper->escapeHtml((string)$reconciliation['finished_at']) ?></td>
+                <td>
+                    <?= $escaper->escapeHtml($reconciliation['status'] === 'closing'
+                        ? __('deleting in Luigi\'s Box') : $reconciliation['status']) ?>
+                </td>
+                <td><?= (int)$reconciliation['listed'] ?></td>
+                <td><?= (int)$reconciliation['sent'] ?></td>
+                <td><?= $reconciliation['delete_sent'] === null ? '' : (int)$reconciliation['delete_sent'] ?></td>
+                <td><?= $reconciliation['delete_rejected'] === null
+                    ? '' : (int)$reconciliation['delete_rejected'] ?></td>
+                <td><?= $escaper->escapeHtml((string)$reconciliation['message']) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>
+<?php endif; ?>
+
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Check a product')) ?></span>
+    </div>
+    <form method="get" action="<?= $escaper->escapeUrl($block->getPageUrl()) ?>">
+        <input type="text" name="product" class="admin__control-text"
+               value="<?= $escaper->escapeHtmlAttr($block->getProductQuery()) ?>"
+               placeholder="<?= $escaper->escapeHtmlAttr(__('SKU or product ID')) ?>"/>
+        <button type="submit" class="action-secondary"><?= $escaper->escapeHtml(__('Check')) ?></button>
+    </form>
+    <?php if ($check === []): ?>
+        <p><?= $escaper->escapeHtml(__('No product has this SKU or ID.')) ?></p>
+    <?php elseif ($check !== null): ?>
+        <table class="data-grid">
+            <thead><tr>
+                <?php $labels = [__('Store views'), __('In Luigi\'s Box'), __('Waiting'), __('Last sent (UTC)')]; ?>
+                <?php if ($canSeeDocuments) {
+                    $labels[] = __('Document now');
+                } ?>
+                <?php foreach ($labels as $label): ?>
+                    <th class="data-grid-th"><?= $escaper->escapeHtml($label) ?></th>
+                <?php endforeach; ?>
+            </tr></thead>
+            <tbody>
+            <?php foreach ($check as $row): ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml($row['store_code'] . ' (' . $row['catalog_id'] . ')') ?></td>
+                    <td>
+                        <?php if ($row['now']['error'] !== null): ?>
+                            <?= $escaper->escapeHtml(__('Fails to build: %1', $row['now']['error'])) ?>
+                        <?php elseif ($row['now']['reason'] !== null): ?>
+                            <?= $escaper->escapeHtml(__('No: %1', $row['now']['reason'])) ?>
+                        <?php else: ?>
+                            <?= $escaper->escapeHtml(__('Yes')) ?>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <?php if ($row['queued'] === null): ?>
+                            <?= $escaper->escapeHtml(__('No')) ?>
+                        <?php elseif ($row['held']): ?>
+                            <?= $escaper->escapeHtml(__(
+                                'Held after %1 failed attempts, next at %2 UTC: %3',
+                                (int)$row['queued']['attempts'],
+                                $row['queued']['retry_at'],
+                                (string)$row['queued']['last_error']
+                            )) ?>
+                        <?php else: ?>
+                            <?= $escaper->escapeHtml(__(
+                                'Since %1 UTC (%2)',
+                                $row['queued']['queued_at'],
+                                $row['queued']['reason']
+                            )) ?>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <?php if ($row['sent'] === null): ?>
+                            <?= $escaper->escapeHtml(__('Never')) ?>
+                        <?php else: ?>
+                            <?= $escaper->escapeHtml($row['sent']['sent_at']) ?>:
+                            <?= $escaper->escapeHtml($block->getSentLabel($row['sent'])) ?>
+                        <?php endif; ?>
+                    </td>
+                    <?php if ($canSeeDocuments): ?>
+                    <td>
+                        <?php if ($row['now']['document'] !== null): ?>
+                            <details>
+                                <summary><?= $escaper->escapeHtml(__('Show')) ?></summary>
+                                <pre><?= $escaper->escapeHtml((string)json_encode(
+                                    $row['now']['document'],
+                                    JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                                )) ?></pre>
+                            </details>
+                        <?php endif; ?>
+                        <?php if (count($row['now']['store_views']) > 1): ?>
+                            <?php foreach ($row['now']['store_views'] as $code => $inStoreView): ?>
+                                <?php $summary = $block->getStoreViewCheckLabel((string)$code, $inStoreView); ?>
+                                <details>
+                                    <summary><?= $escaper->escapeHtml($summary) ?></summary>
+                                    <?php if ($inStoreView['document'] !== null): ?>
+                                        <pre><?= $escaper->escapeHtml((string)json_encode(
+                                            $inStoreView['document'],
+                                            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                                        )) ?></pre>
+                                    <?php endif; ?>
+                                </details>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </td>
+                    <?php endif; ?>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+</section>
+
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Latest runs')) ?></span>
+    </div>
+    <form method="get" action="<?= $escaper->escapeUrl($block->getPageUrl()) ?>">
+        <?php foreach ($block->getRunFilterOptions() as $param => $options): ?>
+            <select name="<?= $escaper->escapeHtmlAttr($param) ?>" class="admin__control-select">
+                <option value=""><?= $escaper->escapeHtml($block->getAnyFilterLabel((string)$param)) ?></option>
+                <?php foreach ($options as $value => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                        <?= $block->getFilterValue($param) === (string)$value ? 'selected' : '' ?>>
+                        <?= $escaper->escapeHtml($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        <?php endforeach; ?>
+        <button type="submit" class="action-secondary"><?= $escaper->escapeHtml(__('Filter')) ?></button>
+    </form>
+    <table class="data-grid">
+        <thead><tr>
+            <?php $labels = [__('Time (UTC)'), __('Run'), __('Store views'), __('Objects'), __('Sent'), __('Rejected'),
+                __('Deleted'), __('Seconds'), __('Status'), __('Message')]; ?>
+            <?php foreach ($labels as $label): ?>
+                <th class="data-grid-th"><?= $escaper->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr></thead>
+        <tbody>
+        <?php if ($runs === []): ?>
+            <tr><td colspan="10"><?= $escaper->escapeHtml(__('No runs yet.')) ?></td></tr>
+        <?php endif; ?>
+        <?php foreach ($runs as $run): ?>
+            <tr>
+                <td><?= $escaper->escapeHtml($run['created_at']) ?></td>
+                <td><?= $escaper->escapeHtml($block->getKindLabel((string)$run['kind'])) ?></td>
+                <td><?= $escaper->escapeHtml($run['store_code']) ?></td>
+                <td><?= (int)$run['items'] ?></td>
+                <td><?= (int)$run['sent'] ?></td>
+                <td><?= $run['rejected'] === null ? '' : (int)$run['rejected'] ?></td>
+                <td><?= $run['deleted'] === null ? '' : (int)$run['deleted'] ?></td>
+                <td><?= $escaper->escapeHtml($run['seconds']) ?></td>
+                <td><?= $escaper->escapeHtml($run['status']) ?></td>
+                <td><?= $escaper->escapeHtml((string)$run['message']) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>
+
+<?php if ($held !== []): ?>
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Held after failed attempts')) ?></span>
+    </div>
+    <p><?= $escaper->escapeHtml(__(
+        'An object is held when it failed to build, when Luigi\'s Box refused it as malformed (HTTP 422) or '
+        . 'failed it (internal_error), when Luigi\'s Box refused or failed the whole batch it was sent in with '
+        . 'another HTTP 4xx or 5xx answer (not refused credentials, a refused or unknown catalog or a rate limit), '
+        . 'or when the batch got no answer, or was answered as unavailable (502, 503, 504), twice in a row; it is '
+        . 'tried again later. An object is also held when the process ended while building it alone (for '
+        . 'example, it ran out of memory); the objects that were being built with it are first built one at a time '
+        . 'to find it. An object that failed once and is due again is not counted as held. Luigi\'s Box keeps an '
+        . 'object that still fails to build as it was last sent for %1 '
+        . 'days after its first failed attempt; after that reconciliations leave it out, and the first one to '
+        . 'close then removes it. An object held for any other reason builds, so reconciliations keep listing it '
+        . 'and it is not removed.',
+        $block->getHoldDays()
+    )) ?></p>
+    <table class="data-grid">
+        <thead><tr>
+            <?php foreach ([
+                __('Store views'), __('Object'), __('Attempts'), __('Failing since (UTC)'),
+                __('Left out of reconciliations after (UTC)'), __('Next attempt (UTC)'), __('Last error'),
+            ] as $label): ?>
+                <th class="data-grid-th"><?= $escaper->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($held as $row): ?>
+            <tr>
+                <td><?= $escaper->escapeHtml($row['store_code']) ?></td>
+                <td><?= $escaper->escapeHtml($row['object_type'] . '/' . $row['object_id']) ?></td>
+                <td><?= (int)$row['attempts'] ?></td>
+                <td><?= $escaper->escapeHtml((string)$row['failing_since']) ?></td>
+                <td><?= $escaper->escapeHtml($row['left_out']) ?></td>
+                <td><?= $escaper->escapeHtml((string)$row['retry_at']) ?></td>
+                <td><?= $escaper->escapeHtml((string)$row['last_error']) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>
+<?php endif; ?>
+
+<?php if ($rejected !== []): ?>
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Rejected by Luigi\'s Box')) ?></span>
+    </div>
+    <table class="data-grid">
+        <thead><tr>
+            <?php foreach ([__('Store views'), __('Object'), '@id', __('Sent (UTC)'), __('Reason')] as $label): ?>
+                <th class="data-grid-th"><?= $escaper->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($rejected as $row): ?>
+            <tr>
+                <td><?= $escaper->escapeHtml($row['store_code']) ?></td>
+                <td><?= $escaper->escapeHtml($row['object_type'] . '/' . $row['object_id']) ?></td>
+                <td><?= $escaper->escapeHtml((string)$row['identity']) ?></td>
+                <td><?= $escaper->escapeHtml($row['sent_at']) ?></td>
+                <td><?= $escaper->escapeHtml((string)$row['message']) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>
+<?php endif; ?>

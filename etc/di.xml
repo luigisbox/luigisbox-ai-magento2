@@ -1,0 +1,156 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="luigisbox_ai_market_key" xsi:type="object">LuigisboxAi\Integration\Console\Command\MarketKeyCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- Every command is built whenever bin/magento runs, so this one's collaborators are built only when it runs. -->
+    <type name="LuigisboxAi\Integration\Console\Command\MarketKeyCommand">
+        <arguments>
+            <argument name="storeManager" xsi:type="object">Magento\Store\Model\StoreManagerInterface\Proxy</argument>
+            <argument name="settings" xsi:type="object">LuigisboxAi\Integration\Model\Config\Proxy</argument>
+            <argument name="preparedValueFactory" xsi:type="object">Magento\Config\Model\PreparedValueFactory\Proxy</argument>
+            <argument name="adminhtmlArea" xsi:type="object">Magento\Config\Console\Command\EmulatedAdminhtmlAreaProcessor\Proxy</argument>
+            <argument name="reconciliationState" xsi:type="object">LuigisboxAi\Integration\Model\ReconciliationState\Proxy</argument>
+        </arguments>
+    </type>
+    <!-- app:config:dump keeps the secret and the connection out of app/etc/config.php, which shops commit:
+         a staging copy of the shop would otherwise write into the production catalog. -->
+    <type name="Magento\Config\Model\Config\TypePool">
+        <arguments>
+            <argument name="sensitive" xsi:type="array">
+                <item name="luigisbox_ai/connection/client_secret" xsi:type="string">1</item>
+            </argument>
+            <argument name="environment" xsi:type="array">
+                <item name="luigisbox_ai/connection/api_url" xsi:type="string">1</item>
+                <item name="luigisbox_ai/connection/auth_url" xsi:type="string">1</item>
+                <item name="luigisbox_ai/connection/client_id" xsi:type="string">1</item>
+                <item name="luigisbox_ai/connection/catalog_id" xsi:type="string">1</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\Catalog\Model\Product\Action">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueueProductActions"/>
+    </type>
+    <type name="Magento\Catalog\Api\BasePriceStorageInterface">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueueBulkPrices"/>
+    </type>
+    <type name="Magento\Catalog\Api\SpecialPriceStorageInterface">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueueSpecialPrices"/>
+    </type>
+    <type name="Magento\Catalog\Api\TierPriceStorageInterface">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueueTierPrices"/>
+    </type>
+    <type name="Magento\Tax\Api\TaxRuleRepositoryInterface">
+        <plugin name="luigisbox_ai_reconciliation" type="LuigisboxAi\Integration\Plugin\RequestReconciliationForTaxChanges"/>
+    </type>
+    <type name="Magento\Tax\Api\TaxRateRepositoryInterface">
+        <plugin name="luigisbox_ai_reconciliation" type="LuigisboxAi\Integration\Plugin\RequestReconciliationForTaxChanges"/>
+    </type>
+    <!-- Tax rate import and Advanced Pricing import are optional, as MSI below. -->
+    <type name="Magento\TaxImportExport\Model\Rate\CsvImportHandler">
+        <plugin name="luigisbox_ai_reconciliation" type="LuigisboxAi\Integration\Plugin\RequestReconciliationForTaxChanges"/>
+    </type>
+    <!-- AdvancedPricing is not @api. saveAdvancedPricing(), replaceAdvancedPricing() and
+         deleteAdvancedPricing() are public, take nothing and are what its _importData() calls per
+         behaviour, the same in Magento 2.4.4 to 2.4.8. Were one renamed, its plugin method would
+         silently no longer be called: that import would request no reconciliation, and its prices
+         would wait for the next scheduled one. -->
+    <type name="Magento\AdvancedPricingImportExport\Model\Import\AdvancedPricing">
+        <plugin name="luigisbox_ai_reconciliation" type="LuigisboxAi\Integration\Plugin\RequestReconciliationForAdvancedPricingImport"/>
+    </type>
+    <!-- A product import deletes products (Delete and Replace behaviours) through this @api class,
+         in Magento 2.4.4 to 2.4.8; the product links cascade with the rows, so the plugin reads
+         them first. A single product's delete goes through the EntityManager instead. -->
+    <type name="Magento\Framework\Model\ResourceModel\Db\ObjectRelationProcessor">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueueDeletedProductRows"/>
+    </type>
+    <!-- Every delete of every table passes it, so the queue is built only for a product's. -->
+    <type name="LuigisboxAi\Integration\Plugin\QueueDeletedProductRows">
+        <arguments>
+            <argument name="queue" xsi:type="object">LuigisboxAi\Integration\Model\Queue\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\CatalogRule\Model\Indexer\IndexBuilder">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueueRulePrices"/>
+    </type>
+    <!-- MSI is optional: on a shop that removed it through composer "replace", Magento skips this
+         plugin. -->
+    <type name="Magento\InventoryApi\Api\SourceItemsSaveInterface">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueueBulkStock"/>
+    </type>
+    <type name="Magento\InventorySalesApi\Model\GetStockItemDataInterface">
+        <plugin name="luigisbox_ai_read_stock" type="LuigisboxAi\Integration\Plugin\ServeReadStockItems"/>
+    </type>
+    <!-- Bulk source assign, unassign and transfer (the product grid's MSI mass actions, run at once
+         or by the async.V1.inventory.bulk-product-source-* consumers, and the REST API) write
+         inventory_source_item directly. The three interfaces are @api, execute() takes the SKUs
+         first in MSI 1.2.4 (Magento 2.4.4) and 1.3.6 (2.4.8). -->
+    <type name="Magento\InventoryCatalogApi\Api\BulkSourceAssignInterface">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueueSourceAssignments"/>
+    </type>
+    <type name="Magento\InventoryCatalogApi\Api\BulkSourceUnassignInterface">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueueSourceUnassignments"/>
+    </type>
+    <type name="Magento\InventoryCatalogApi\Api\BulkInventoryTransferInterface">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueueInventoryTransfers"/>
+    </type>
+    <type name="Magento\InventoryCatalogApi\Api\BulkPartialInventoryTransferInterface">
+        <plugin name="luigisbox_ai_queue" type="LuigisboxAi\Integration\Plugin\QueuePartialInventoryTransfers"/>
+    </type>
+    <type name="Magento\InventoryApi\Model\IsProductAssignedToStockInterface">
+        <plugin name="luigisbox_ai_read_stock" type="LuigisboxAi\Integration\Plugin\ServeReadStockAssignments"/>
+    </type>
+    <type name="Magento\InventoryReservationsApi\Model\GetReservationsQuantityInterface">
+        <plugin name="luigisbox_ai_read_stock" type="LuigisboxAi\Integration\Plugin\ServeReadStockReservations"/>
+    </type>
+    <!-- The two below wrap MSI classes that are not @api, which MSI may change without notice.
+         execute(string $sku, int $stockId) of both is the same in MSI 1.2.5 to 1.2.8 (Magento 2.4.5
+         to 2.4.8). MSI 1.2.4 (2.4.4) has
+         no GetProductAvailableQty. MSI 1.2.9 moved it to ResourceModel behind a cache and no longer
+         calls GetIsAnySourceItemInStock: there neither plugin applies, and MSI reads per SKU. -->
+    <type name="Magento\InventorySales\Model\ResourceModel\GetIsAnySourceItemInStock">
+        <plugin name="luigisbox_ai_read_stock" type="LuigisboxAi\Integration\Plugin\ServeReadStockSourceItems"/>
+    </type>
+    <type name="Magento\InventorySales\Model\GetProductAvailableQty">
+        <plugin name="luigisbox_ai_read_stock" type="LuigisboxAi\Integration\Plugin\ServeReadStockSourceQuantities"/>
+    </type>
+    <!-- MageDelight Price Per Customer is optional, as MSI above. -->
+    <type name="Magedelight\Customerprice\Api\CustomerGroupPriceRepositoryInterface">
+        <plugin name="luigisbox_ai_reconciliation" type="LuigisboxAi\Integration\Plugin\RequestReconciliationForMageDelightGroupPrices"/>
+    </type>
+    <!-- Bundle is optional, as MSI above. -->
+    <type name="Magento\Bundle\Pricing\Price\BundleSelectionFactory">
+        <plugin name="luigisbox_ai_group_prices" type="LuigisboxAi\Integration\Plugin\PriceBundleSelections"/>
+    </type>
+    <type name="LuigisboxAi\Integration\Plugin\PriceBundleSelections">
+        <arguments>
+            <argument name="groupPrices" xsi:type="object">LuigisboxAi\Integration\Model\GroupPrices\Proxy</argument>
+        </arguments>
+    </type>
+    <!-- The configurable products' own select of the variants Magento prices them by. The class is
+         not @api; it is the select builder ConfigurableProduct's own di.xml configures
+         (StockStatusBaseSelectProcessor over the index price) and gives LowestPriceOptionsProvider,
+         and implements the @api LinkedProductSelectBuilderInterface whose build(int $productId,
+         int $storeId): array is the only method used, the same in Magento 2.4.4 to 2.4.8.
+         Were the class moved, building ConfigurableVariants
+         would fail on the missing class rather than silently price by another select. -->
+    <type name="LuigisboxAi\Integration\Model\ConfigurableVariants">
+        <arguments>
+            <argument name="selectBuilder" xsi:type="object">Magento\ConfigurableProduct\Model\ResourceModel\Product\LinkedProductSelectBuilder</argument>
+        </arguments>
+    </type>
+    <type name="LuigisboxAi\Integration\Model\ProductPrice">
+        <arguments>
+            <argument name="customerSession" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="LuigisboxAi\Integration\Model\GroupPrices">
+        <arguments>
+            <argument name="customerSession" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+</config>

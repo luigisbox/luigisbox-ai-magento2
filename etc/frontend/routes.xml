@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!--
+The storefront's Luigi's Box routes, under /lbx: /lbx/token and /lbx/prices.
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:App/etc/routes.xsd">
+    <router id="standard">
+        <route id="luigisbox_ai" frontName="lbx">
+            <module name="LuigisboxAi_Integration"/>
+        </route>
+    </router>
+</config>

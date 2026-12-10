@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="LuigisboxAi_Integration::root" translate="title" title="Luigi's Box AI" module="LuigisboxAi_Integration" sortOrder="85"
+             resource="LuigisboxAi_Integration::status"/>
+        <add id="LuigisboxAi_Integration::status" translate="title" title="Synchronization status" module="LuigisboxAi_Integration" sortOrder="10"
+             parent="LuigisboxAi_Integration::root" action="luigisbox_ai/status/index" resource="LuigisboxAi_Integration::status"/>
+        <add id="LuigisboxAi_Integration::settings" translate="title" title="Settings" module="LuigisboxAi_Integration" sortOrder="20"
+             parent="LuigisboxAi_Integration::root" action="adminhtml/system_config/edit/section/luigisbox_ai" resource="LuigisboxAi_Integration::config"/>
+    </menu>
+</config>

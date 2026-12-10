@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <!-- Each in its own group and process: a slow or unreachable Luigi's Box AI must not hold up the
+         shop's default jobs, and a reconciliation, long on a big shop, must not hold up the
+         sending. -->
+    <group id="luigisbox_ai_send">
+        <job name="luigisbox_ai_send" instance="LuigisboxAi\Integration\Cron\Send" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+    </group>
+    <group id="luigisbox_ai">
+        <job name="luigisbox_ai_reconciliation" instance="LuigisboxAi\Integration\Cron\Reconciliation" method="execute">
+            <config_path>luigisbox_ai/sync/reconciliation_cron</config_path>
+        </job>
+        <!-- Follows the reconciliations whose close still runs, and runs a reconciliation that is
+             due now: the first one of a newly connected shop or store view, or one requested. A
+             request made by a change that reprices many products waits until 30 minutes have passed
+             since the last run; one made by a connection or store view change runs at once. -->
+        <job name="luigisbox_ai_reconciliation_due" instance="LuigisboxAi\Integration\Cron\Reconciliation" method="executeIfDue">
+            <schedule>* * * * *</schedule>
+        </job>
+    </group>
+</config>

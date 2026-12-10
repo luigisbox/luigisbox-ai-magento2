@@ -1,0 +1,168 @@
+"no message","no message"
+"Not left out: reconciliations keep listing it","Not left out: reconciliations keep listing it"
+"requested, starts once the shop is connected","requested, starts once the shop is connected"
+"requested, starts after the one running now","requested, starts after the one running now"
+"requested, starts once Magento cron runs the reconciliation jobs again","requested, starts once Magento cron runs the reconciliation jobs again"
+"requested, does not start while the reconciliation job fails","requested, does not start while the reconciliation job fails"
+"requested, starts within a minute","requested, starts within a minute"
+"requested, starts at %1 UTC","requested, starts at %1 UTC"
+"Changes sent","Changes sent"
+Reconciliation,Reconciliation
+Queuing,Queuing
+"Storefront price tokens","Storefront price tokens"
+"Storefront requests","Storefront requests"
+"Luigi's Box AI synchronization","Luigi's Box AI synchronization"
+"Connect the shop to Luigi's Box AI in the settings first.","Connect the shop to Luigi's Box AI in the settings first."
+"A reconciliation was requested; the page shows when it starts.","A reconciliation was requested; the page shows when it starts."
+"The catalog ID ""%1"" cannot be one Luigi's Box gave: catalog IDs hold only letters, digits, ""_"" and ""-"", as in lbc_8w3k2p.","The catalog ID ""%1"" cannot be one Luigi's Box gave: catalog IDs hold only letters, digits, ""_"" and ""-"", as in lbc_8w3k2p."
+"The catalog ID ""%1"" cannot be changed or cleared once the catalog has synced, as no other active store view syncs it: the catalog would no longer be synced, and Luigi's Box would keep showing its products, prices and stock as last sent. If you need to change it, contact Luigi's Box support.","The catalog ID ""%1"" cannot be changed or cleared once the catalog has synced, as no other active store view syncs it: the catalog would no longer be synced, and Luigi's Box would keep showing its products, prices and stock as last sent. If you need to change it, contact Luigi's Box support."
+"%1. Give these store views catalogs of their own.","%1. Give these store views catalogs of their own."
+"The URL ""%1"" has to be a valid URL that starts with https:// and names a host, as the client secret is sent to it. Only localhost, 127.0.0.1, ::1 and host.docker.internal may be reached over http://.","The URL ""%1"" has to be a valid URL that starts with https:// and names a host, as the client secret is sent to it. Only localhost, 127.0.0.1, ::1 and host.docker.internal may be reached over http://."
+"The URL ""%1"" can be changed only with the client secret entered again in the same save, as the secret is sent to it. Enter the client secret again, or contact Luigi's Box support for it.","The URL ""%1"" can be changed only with the client secret entered again in the same save, as the secret is sent to it. Enter the client secret again, or contact Luigi's Box support for it."
+"The product identity cannot be changed once a catalog has synced: every product and category would become new to Luigi's Box, and the old ones would stay until a reconciliation. If you need to change it, contact Luigi's Box support.","The product identity cannot be changed once a catalog has synced: every product and category would become new to Luigi's Box, and the old ones would stay until a reconciliation. If you need to change it, contact Luigi's Box support."
+"The market key ""%1"" cannot be changed once catalog %2 has synced. It names this store view's fields and its channel in Luigi's Box: a change sends the whole catalog again under new names, and the store view's channel shows no products until it is updated. If you need to change it, contact Luigi's Box support.","The market key ""%1"" cannot be changed once catalog %2 has synced. It names this store view's fields and its channel in Luigi's Box: a change sends the whole catalog again under new names, and the store view's channel shows no products until it is updated. If you need to change it, contact Luigi's Box support."
+"A store view with a catalog needs a market key.","A store view with a catalog needs a market key."
+"The market key ""%1"" may contain only lowercase letters, digits and underscores.","The market key ""%1"" may contain only lowercase letters, digits and underscores."
+"Store view %1 of catalog %2 already has the market key ""%3""; each store view of a catalog needs its own.","Store view %1 of catalog %2 already has the market key ""%3""; each store view of a catalog needs its own."
+"The market key ""%1"" would send this store view's fields under the name %2, which the market key ""%3"" of store view %4 gives its own; choose another.","The market key ""%1"" would send this store view's fields under the name %2, which the market key ""%3"" of store view %4 gives its own; choose another."
+"The market key ""%1"" would send this store view's fields under the name %2, which is the code of a product attribute the storefront shows; choose another.","The market key ""%1"" would send this store view's fields under the name %2, which is the code of a product attribute the storefront shows; choose another."
+"Magento ID","Magento ID"
+URL,URL
+SKU,SKU
+"Every hour","Every hour"
+"Every 3 hours","Every 3 hours"
+"Every 6 hours","Every 6 hours"
+"Every 12 hours","Every 12 hours"
+"Once a day","Once a day"
+"The shop is not connected to Luigi's Box AI yet.","The shop is not connected to Luigi's Box AI yet."
+Settings,Settings
+"No store view has a catalog yet, so nothing is synced.","No store view has a catalog yet, so nothing is synced."
+"The synchronization fails: %1. Changes are not reaching Luigi's Box. Details are in var/log/cron.log.","The synchronization fails: %1. Changes are not reaching Luigi's Box. Details are in var/log/cron.log."
+"The reconciliation job fails: %1. Requested reconciliations do not start and closes are not followed. Details are in var/log/cron.log.","The reconciliation job fails: %1. Requested reconciliations do not start and closes are not followed. Details are in var/log/cron.log."
+"The synchronization started at %1 UTC broke off without finishing (out of memory or killed); see the PHP error log.","The synchronization started at %1 UTC broke off without finishing (out of memory or killed); see the PHP error log."
+"Magento cron has not run the synchronization for over %2 minutes (last run: %1 UTC). Changes are not reaching Luigi's Box. Check that cron is set up on the server.","Magento cron has not run the synchronization for over %2 minutes (last run: %1 UTC). Changes are not reaching Luigi's Box. Check that cron is set up on the server."
+"Luigi's Box asked to wait until %1 UTC; changes are sent after that.","Luigi's Box asked to wait until %1 UTC; changes are sent after that."
+"Magento cron has not run the reconciliation jobs (cron group luigisbox_ai) for over %2 minutes (last run: %1 UTC), so no reconciliation runs. Check that cron on the server runs every group.","Magento cron has not run the reconciliation jobs (cron group luigisbox_ai) for over %2 minutes (last run: %1 UTC), so no reconciliation runs. Check that cron on the server runs every group."
+"%1. Catalog %2 is neither synced nor reconciled until that changes.","%1. Catalog %2 is neither synced nor reconciled until that changes."
+"Changes are not reaching Luigi's Box. The latest run of changes, at %2 UTC, stopped: %1","Changes are not reaching Luigi's Box. The latest run of changes, at %2 UTC, stopped: %1"
+"Changes of store views %1 (catalog %2) are not reaching Luigi's Box: its last runs failed or Luigi's Box accepted none of their objects. The latest, at %4 UTC, says: %3","Changes of store views %1 (catalog %2) are not reaching Luigi's Box: its last runs failed or Luigi's Box accepted none of their objects. The latest, at %4 UTC, says: %3"
+"Luigi's Box rejects %1 objects of the catalog; the latest are listed below.","Luigi's Box rejects %1 objects of the catalog; the latest are listed below."
+"Changes are late to reach Luigi's Box: the oldest change due to be sent has waited %1 minutes, since %2 UTC. An object changed again while it waits counts from its latest change.","Changes are late to reach Luigi's Box: the oldest change due to be sent has waited %1 minutes, since %2 UTC. An object changed again while it waits counts from its latest change."
+"once Magento cron runs the reconciliation jobs again","once Magento cron runs the reconciliation jobs again"
+"scheduled: %1","scheduled: %1"
+"%1 changes could not be queued, and no reconciliation has reconciled anything yet; the next one sends them (%2). The Queuing runs below say why.","%1 changes could not be queued, and no reconciliation has reconciled anything yet; the next one sends them (%2). The Queuing runs below say why."
+"%1 changes could not be queued since the last reconciliation that reconciled anything started, at %2 UTC; the next one sends them (%3). The Queuing runs below say why.","%1 changes could not be queued since the last reconciliation that reconciled anything started, at %2 UTC; the next one sends them (%3). The Queuing runs below say why."
+"Products carry the prices of the first %1 customer groups only, so the customers of these groups get the prices of NOT LOGGED IN: %2","Products carry the prices of the first %1 customer groups only, so the customers of these groups get the prices of NOT LOGGED IN: %2"
+"Storefront price tokens of store views %1 fail since %2 UTC: %3","Storefront price tokens of store views %1 fail since %2 UTC: %3"
+"Storefront requests of store view %1 failed unexpectedly in the last hour, the first at %2 UTC. The latest: %3","Storefront requests of store view %1 failed unexpectedly in the last hour, the first at %2 UTC. The latest: %3"
+"%1 held objects have failed to build for over a day. One that still fails to build %2 days after it first failed is left out of reconciliations, and the close of the next one deletes it from Luigi's Box; the first on %3 UTC. The held objects are listed below with their errors.","%1 held objects have failed to build for over a day. One that still fails to build %2 days after it first failed is left out of reconciliations, and the close of the next one deletes it from Luigi's Box; the first on %3 UTC. The held objects are listed below with their errors."
+"%1 held objects have failed for over a day and were last refused by Luigi's Box or left without its answer, so their changes do not reach it. The held objects are listed below with their errors.","%1 held objects have failed for over a day and were last refused by Luigi's Box or left without its answer, so their changes do not reach it. The held objects are listed below with their errors."
+"Reconciliation of %1 in store views %2 (catalog %3) failed: %4","Reconciliation of %1 in store views %2 (catalog %3) failed: %4"
+"Reconciliation of %1 in store views %2 (catalog %3): %4","Reconciliation of %1 in store views %2 (catalog %3): %4"
+"Reconciliation of %1 in store views %2 (catalog %3) deleted only part of what it should, as the catalog rejected some deletes: %4","Reconciliation of %1 in store views %2 (catalog %3) deleted only part of what it should, as the catalog rejected some deletes: %4"
+Version,Version
+"Last cron run","Last cron run"
+never,never
+"Waiting to be sent","Waiting to be sent"
+"the oldest due for %1 minutes, since %2 UTC; changing an object again resets its time","the oldest due for %1 minutes, since %2 UTC; changing an object again resets its time"
+"%1 of them held after failed attempts, listed below","%1 of them held after failed attempts, listed below"
+"Rejected by Luigi's Box","Rejected by Luigi's Box"
+"%1 in store views %2 (catalog %3)","%1 in store views %2 (catalog %3)"
+"Run a reconciliation now","Run a reconciliation now"
+"Last reconciliation finished","Last reconciliation finished"
+"no catalog could be reconciled; the runs below say why","no catalog could be reconciled; the runs below say why"
+"one is running now","one is running now"
+"the one started at %1 UTC stopped: %2. It is tried again %3 minutes after it started","the one started at %1 UTC stopped: %2. It is tried again %3 minutes after it started"
+"the one started at %1 UTC stopped: %2. The next scheduled reconciliation tries again","the one started at %1 UTC stopped: %2. The next scheduled reconciliation tries again"
+"the one started at %1 UTC failed: %2. Details are in var/log/cron.log","the one started at %1 UTC failed: %2. Details are in var/log/cron.log"
+"the one started at %1 UTC broke off without finishing, for example out of memory or killed; see the PHP error log","the one started at %1 UTC broke off without finishing, for example out of memory or killed; see the PHP error log"
+Catalogs,Catalogs
+"Store view","Store view"
+Catalog,Catalog
+"Not synced: no catalog set","Not synced: no catalog set"
+"%1, not synced: the store view is disabled","%1, not synced: the store view is disabled"
+"Channels to configure","Channels to configure"
+"Each store view needs a channel in its catalog in Luigi's Box, which shows the products of the store view's market with its own prices, availability and URLs under the usual names. Luigi's Box sets them up once the catalog has its first products; leave out an alias whose field no product has yet. Prices are aliased as the storefront displays them; to show net or gross prices instead, alias price, price_old and price_from to the market's fields suffixed _excl_tax or _incl_tax.","Each store view needs a channel in its catalog in Luigi's Box, which shows the products of the store view's market with its own prices, availability and URLs under the usual names. Luigi's Box sets them up once the catalog has its first products; leave out an alias whose field no product has yet. Prices are aliased as the storefront displays them; to show net or gross prices instead, alias price, price_old and price_from to the market's fields suffixed _excl_tax or _incl_tax."
+"Store view %1","Store view %1"
+"Last reconciliation per catalog and type","Last reconciliation per catalog and type"
+"Store views","Store views"
+Type,Type
+"Reconciliation ID","Reconciliation ID"
+"Started (UTC)","Started (UTC)"
+"Finished (UTC)","Finished (UTC)"
+Status,Status
+Listed,Listed
+"To send","To send"
+"Deletes sent","Deletes sent"
+"Deletes rejected","Deletes rejected"
+Message,Message
+"deleting in Luigi's Box","deleting in Luigi's Box"
+"Check a product","Check a product"
+"SKU or product ID","SKU or product ID"
+Check,Check
+"No product has this SKU or ID.","No product has this SKU or ID."
+"In Luigi's Box","In Luigi's Box"
+Waiting,Waiting
+"Last sent (UTC)","Last sent (UTC)"
+"Document now","Document now"
+"Fails to build: %1","Fails to build: %1"
+"No: %1","No: %1"
+Yes,Yes
+No,No
+"Held after %1 failed attempts, next at %2 UTC: %3","Held after %1 failed attempts, next at %2 UTC: %3"
+"Since %1 UTC (%2)","Since %1 UTC (%2)"
+Never,Never
+"as a delete of %1","as a delete of %1"
+"%1 rejected by Luigi's Box: %2","%1 rejected by Luigi's Box: %2"
+"accepted as %1","accepted as %1"
+Show,Show
+"In %1: fails to build: %2","In %1: fails to build: %2"
+"In %1: no: %2","In %1: no: %2"
+"In %1","In %1"
+"Latest runs","Latest runs"
+"Any run","Any run"
+"Any store views","Any store views"
+"Any status","Any status"
+Filter,Filter
+"Time (UTC)","Time (UTC)"
+Run,Run
+Objects,Objects
+Sent,Sent
+Rejected,Rejected
+Deleted,Deleted
+Seconds,Seconds
+"No runs yet.","No runs yet."
+"Held after failed attempts","Held after failed attempts"
+"An object is held when it failed to build, when Luigi's Box refused it as malformed (HTTP 422) or failed it (internal_error), when Luigi's Box refused or failed the whole batch it was sent in with another HTTP 4xx or 5xx answer (not refused credentials, a refused or unknown catalog or a rate limit), or when the batch got no answer, or was answered as unavailable (502, 503, 504), twice in a row; it is tried again later. An object is also held when the process ended while building it alone (for example, it ran out of memory); the objects that were being built with it are first built one at a time to find it. An object that failed once and is due again is not counted as held. Luigi's Box keeps an object that still fails to build as it was last sent for %1 days after its first failed attempt; after that reconciliations leave it out, and the first one to close then removes it. An object held for any other reason builds, so reconciliations keep listing it and it is not removed.","An object is held when it failed to build, when Luigi's Box refused it as malformed (HTTP 422) or failed it (internal_error), when Luigi's Box refused or failed the whole batch it was sent in with another HTTP 4xx or 5xx answer (not refused credentials, a refused or unknown catalog or a rate limit), or when the batch got no answer, or was answered as unavailable (502, 503, 504), twice in a row; it is tried again later. An object is also held when the process ended while building it alone (for example, it ran out of memory); the objects that were being built with it are first built one at a time to find it. An object that failed once and is due again is not counted as held. Luigi's Box keeps an object that still fails to build as it was last sent for %1 days after its first failed attempt; after that reconciliations leave it out, and the first one to close then removes it. An object held for any other reason builds, so reconciliations keep listing it and it is not removed."
+Object,Object
+Attempts,Attempts
+"Failing since (UTC)","Failing since (UTC)"
+"Left out of reconciliations after (UTC)","Left out of reconciliations after (UTC)"
+"Next attempt (UTC)","Next attempt (UTC)"
+"Last error","Last error"
+"Sent (UTC)","Sent (UTC)"
+Reason,Reason
+"Luigi's Box AI synchronization status","Luigi's Box AI synchronization status"
+"Start a reconciliation","Start a reconciliation"
+"Luigi's Box AI","Luigi's Box AI"
+"Synchronization status","Synchronization status"
+Synchronization,Synchronization
+Connection,Connection
+"The OAuth client and catalogs Luigi's Box provides for this shop.","The OAuth client and catalogs Luigi's Box provides for this shop."
+"API URL","API URL"
+"An https:// URL (http:// only for localhost, 127.0.0.1, ::1 or host.docker.internal). While a client secret is saved, change it only together with the secret, entered again in the same save.","An https:// URL (http:// only for localhost, 127.0.0.1, ::1 or host.docker.internal). While a client secret is saved, change it only together with the secret, entered again in the same save."
+"Auth URL","Auth URL"
+"Client ID","Client ID"
+"Client secret","Client secret"
+"Catalog ID","Catalog ID"
+"The catalog ID Luigi's Box gives you for this store view; it starts with lbc_. A store view without one is not synced. Store views of one language can share a catalog, such as a shop's German, Austrian and Swiss store views. Once the catalog has synced, a store view that no other active store view syncs it with keeps it: to change or clear it there, contact Luigi's Box support.","The catalog ID Luigi's Box gives you for this store view; it starts with lbc_. A store view without one is not synced. Store views of one language can share a catalog, such as a shop's German, Austrian and Swiss store views. Once the catalog has synced, a store view that no other active store view syncs it with keeps it: to change or clear it there, contact Luigi's Box support."
+"Market key","Market key"
+"Names this store view's market in its catalog, such as de, at or ch: its prices, availability and URLs are sent as price_de and the like. Required with a catalog ID; lowercase letters, digits and underscores, different for each store view of a catalog. Set it once: it also names the store view's channel in Luigi's Box, so it is fixed once the catalog has synced. If you need to change it, contact Luigi's Box support.","Names this store view's market in its catalog, such as de, at or ch: its prices, availability and URLs are sent as price_de and the like. Required with a catalog ID; lowercase letters, digits and underscores, different for each store view of a catalog. Set it once: it also names the store view's channel in Luigi's Box, so it is fixed once the catalog has synced. If you need to change it, contact Luigi's Box support."
+"How often the whole shop is compared with Luigi's Box. Changes are sent within a minute either way.","How often the whole shop is compared with Luigi's Box. Changes are sent within a minute either way."
+"Product identity","Product identity"
+"Leave at Magento ID. Set it only when moving from the previous Luigi's Box integration, to the identity used there, before the first sync: once a catalog has synced it cannot be changed here (contact Luigi's Box support).","Leave at Magento ID. Set it only when moving from the previous Luigi's Box integration, to the identity used there, before the first sync: once a catalog has synced it cannot be changed here (contact Luigi's Box support)."
+"Send customer group prices","Send customer group prices"
+"Sends each product's price for every customer group, and answers logged-in customers their own prices (/lbx/prices). Turn it on only once Luigi's Box support has enabled customer group prices for your catalogs: until then, every product is refused. Changing it sends every product again.","Sends each product's price for every customer group, and answers logged-in customers their own prices (/lbx/prices). Turn it on only once Luigi's Box support has enabled customer group prices for your catalogs: until then, every product is refused. Changing it sends every product again."
+Storefront,Storefront
+"Customer group token (/lbx/token)","Customer group token (/lbx/token)"
+"Hands the Luigi's Box script a token that reads the prices of the visitor's customer group. Answered only with Send customer group prices on. Turn it on only once Luigi's Box support has enabled these tokens for this shop: until then, it hands out nothing. A token that could read private attributes is never handed out.","Hands the Luigi's Box script a token that reads the prices of the visitor's customer group. Answered only with Send customer group prices on. Turn it on only once Luigi's Box support has enabled these tokens for this shop: until then, it hands out nothing. A token that could read private attributes is never handed out."

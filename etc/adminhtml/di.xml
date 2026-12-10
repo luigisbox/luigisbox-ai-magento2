@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- MageDelight Price Per Customer saves its customer group price after the admin saves the
+         group, so a change of that price alone fires none of the group's events; after its own
+         plugin (sortOrder 10).
+         The controller is not @api; execute() taking nothing and the posted form being read from
+         getRequest() are the same in Magento 2.4.4 to 2.4.8.
+         Were the controller renamed, the plugin would no longer apply: a change of
+         MageDelight's group price would request no reconciliation and wait for the next
+         scheduled one. -->
+    <type name="Magento\Customer\Controller\Adminhtml\Group\Save">
+        <plugin name="luigisbox_ai_reconciliation" type="LuigisboxAi\Integration\Plugin\RequestReconciliationForAdminGroupPrice" sortOrder="20"/>
+    </type>
+</config>
